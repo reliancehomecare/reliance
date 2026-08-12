@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Phone, Mail, Instagram, MessageCircle, CheckCircle2 } from "lucide-react";
 import { site } from "@/lib/site";
-
+import { createServerFn } from "@tanstack/react-start";
+import { Resend } from "resend";
 const title = "Contact Reliance Homecare — Book a Free Care Assessment";
 const description =
   "Call +254 725 475 443, message us on WhatsApp, or request a free in-home care assessment for your family in Nairobi.";
@@ -22,6 +23,52 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
 });
 
+// --- SERVER FUNCTION ---
+// This code only runs securely on the Cloudflare server. 
+// It never gets sent to the user's browser.
+const sendContactEmail = createServerFn({ method: "POST" })
+  .validator((data: {
+    name: string;
+    phone: string;
+    email: string;
+    careType: string;
+    startDate: string;
+    message: string;
+  }) => data)
+  .handler(async ({ data }) => {
+    // process.env.RESEND_API_KEY is pulled securely from Cloudflare settings
+    const resend = new Resend(process.env.RESEND_API_KEY);
+
+    const textBody = [
+      `New Care Assessment Request from ${data.name}:`,
+      ``,
+      `Name: ${data.name}`,
+      `Phone: ${data.phone}`,
+      data.email ? `Email: ${data.email}` : null,
+      `Type of care: ${data.careType}`,
+      data.startDate ? `Preferred start: ${data.startDate}` : null,
+      data.message ? `Details: ${data.message}` : null,
+    ]
+      .filter((line) => line !== null)
+      .join("\n");
+
+    try {
+      await resend.emails.send({
+        from: "Reliance Website <info@relianceldercare.com>",
+        to: "info@relianceldercare.com",
+        reply_to: data.email ? data.email : undefined,
+        subject: `New Care Assessment Request: ${data.name}`,
+        text: textBody,
+      });
+      return { success: true };
+    } catch (error) {
+      console.error("Resend error:", error);
+      return { success: false, error: "Failed to send email" };
+    }
+  });
+
+
+// --- CLIENT COMPONENT ---
 const careTypes = [
   { value: "Elder Care", label: "Elder Care" },
   { value: "General / Post-surgical Care", label: "General / Post-surgical Care" },
@@ -30,14 +77,16 @@ const careTypes = [
   { value: "Not sure yet", label: "Not sure yet" },
 ];
 
-type Status = "idle" | "sent";
+type Status = "idle" | "submitting" | "sent";
 
 function ContactPage() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "submitting") return;
+
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
 
@@ -54,30 +103,31 @@ function ContactPage() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const message = [
-      `Hello ${site.name}, I'd like to request a free care assessment.`,
-      `Name: ${String(data.name).trim()}`,
-      `Phone: ${String(data.phone).trim()}`,
-      email ? `Email: ${email}` : null,
-      `Type of care: ${String(data.careType)}`,
-      data.startDate ? `Preferred start: ${String(data.startDate)}` : null,
-      String(data.message ?? "").trim() ? `Details: ${String(data.message).trim()}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
+    setStatus("submitting");
 
-    window.open(
-      `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
-    setStatus("sent");
-    form.reset();
+    // Call the server function invisibly
+    const result = await sendContactEmail({
+      data: {
+        name: String(data.name).trim(),
+        phone: String(data.phone).trim(),
+        email: email,
+        careType: String(data.careType),
+        startDate: String(data.startDate ?? ""),
+        message: String(data.message ?? "").trim(),
+      },
+    });
+
+    if (result.success) {
+      setStatus("sent");
+      form.reset();
+    } else {
+      setStatus("idle");
+      setErrors({ form: "Something went wrong sending your message. Please try again." });
+    }
   }
 
-
   const field =
-    "mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/20";
+    "mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/20 disabled:opacity-50";
   const label = "text-sm font-semibold text-navy";
 
   return (
@@ -174,9 +224,9 @@ function ContactPage() {
             <div className="mt-8 flex items-start gap-4 rounded-xl border border-leaf/40 bg-card p-6">
               <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-leaf" aria-hidden />
               <div>
-                <p className="font-bold text-navy">Your message is ready in WhatsApp</p>
+                <p className="font-bold text-navy">Your request has been sent</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Press send there and our care coordinator will be in touch shortly.
+                  Our care coordinator will receive your details instantly and will be in touch with you shortly.
                 </p>
                 <button
                   type="button"
@@ -193,7 +243,13 @@ function ContactPage() {
                 <label className={label} htmlFor="name">
                   Full name
                 </label>
-                <input id="name" name="name" className={field} autoComplete="name" />
+                <input
+                  id="name"
+                  name="name"
+                  disabled={status === "submitting"}
+                  className={field}
+                  autoComplete="name"
+                />
                 {errors.name && (
                   <p className="mt-1 text-xs text-destructive">{errors.name}</p>
                 )}
@@ -208,6 +264,7 @@ function ContactPage() {
                     id="phone"
                     name="phone"
                     type="tel"
+                    disabled={status === "submitting"}
                     className={field}
                     autoComplete="tel"
                     placeholder="07xx xxx xxx"
@@ -224,6 +281,7 @@ function ContactPage() {
                     id="email"
                     name="email"
                     type="email"
+                    disabled={status === "submitting"}
                     className={field}
                     autoComplete="email"
                   />
@@ -242,6 +300,7 @@ function ContactPage() {
                     id="careType"
                     name="careType"
                     defaultValue=""
+                    disabled={status === "submitting"}
                     className={field}
                   >
                     <option value="" disabled>
@@ -262,7 +321,13 @@ function ContactPage() {
                     Preferred start{" "}
                     <span className="font-normal text-muted-foreground">(optional)</span>
                   </label>
-                  <input id="startDate" name="startDate" type="date" className={field} />
+                  <input
+                    id="startDate"
+                    name="startDate"
+                    type="date"
+                    disabled={status === "submitting"}
+                    className={field}
+                  />
                 </div>
               </div>
 
@@ -270,7 +335,13 @@ function ContactPage() {
                 <label className={label} htmlFor="message">
                   How can we help?
                 </label>
-                <textarea id="message" name="message" rows={4} className={field} />
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={4}
+                  disabled={status === "submitting"}
+                  className={field}
+                />
               </div>
 
               {errors.form && (
@@ -279,9 +350,10 @@ function ContactPage() {
 
               <button
                 type="submit"
-                className="w-full rounded-full bg-navy px-7 py-3.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-navy-deep"
+                disabled={status === "submitting"}
+                className="w-full rounded-full bg-navy px-7 py-3.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-navy-deep disabled:opacity-75 disabled:cursor-not-allowed"
               >
-                Request Free Assessment
+                {status === "submitting" ? "Sending Request..." : "Request Free Assessment"}
               </button>
             </form>
           )}
@@ -290,3 +362,4 @@ function ContactPage() {
     </>
   );
 }
+
