@@ -3,9 +3,9 @@ import { Star } from "lucide-react";
 import { CtaBand } from "@/components/cta-band";
 import { testimonials, stats } from "@/lib/site";
 
-const title = "Testimonials — Families Who Trust Reliance Homecare";
+const title = "Testimonials — Families Who Trust Reliance Care and Wellness";
 const description =
-  "Read what Nairobi families say about Reliance Homecare's nurses and caregivers — warmth, professionalism and daily updates families rely on.";
+  "Read what Nairobi families say about Reliance Care and Wellness caregivers and nurses — warmth, professionalism and daily updates families rely on.";
 
 export const Route = createFileRoute("/testimonials")({
   head: () => ({

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-// TODO: replace with your project URL once a project name or custom domain is set.
-const BASE_URL = "";
+import { site } from "@/lib/site";
+
+const BASE_URL = site.url;
 
 interface SitemapEntry {
   path: string;
@@ -16,12 +17,15 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/about", changefreq: "monthly", priority: "0.8" },
           { path: "/services", changefreq: "monthly", priority: "0.9" },
-          { path: "/pricing", changefreq: "monthly", priority: "0.9" },
-          { path: "/about", changefreq: "yearly", priority: "0.7" },
-          { path: "/testimonials", changefreq: "monthly", priority: "0.7" },
-          { path: "/faq", changefreq: "monthly", priority: "0.7" },
+          { path: "/diaspora", changefreq: "monthly", priority: "0.8" },
+          { path: "/partnerships", changefreq: "monthly", priority: "0.8" },
+          { path: "/community-training", changefreq: "monthly", priority: "0.7" },
+          { path: "/testimonials", changefreq: "monthly", priority: "0.6" },
+          { path: "/faq", changefreq: "monthly", priority: "0.6" },
           { path: "/contact", changefreq: "yearly", priority: "0.8" },
+          { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
         ];
 
         const urls = entries.map((e) =>

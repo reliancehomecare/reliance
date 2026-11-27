@@ -79,13 +79,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Reliance Homecare — Professional Home Nursing in Nairobi" },
+      { title: "Reliance Care and Wellness Agency — Home Care & Wellness in Nairobi" },
       {
         name: "description",
         content:
-          "Vetted nurses and caregivers delivering elder, maternity and clinical care at home in Nairobi. Your Care Our Duty.",
+          "Compassionate, reliable, person-centred care and wellness support in Nairobi: elder care, home-based care, postnatal support, respite care and nursing at home. Care That Sees the Person, Not the Condition.",
       },
-      { name: "author", content: "Reliance Homecare" },
+      { name: "author", content: "Reliance Care and Wellness Agency" },
+      { property: "og:site_name", content: "Reliance Care and Wellness Agency" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
