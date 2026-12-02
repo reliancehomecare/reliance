@@ -3,9 +3,9 @@ import { ChevronDown } from "lucide-react";
 import { CtaBand } from "@/components/cta-band";
 import { faqs } from "@/lib/site";
 
-const title = "FAQs — Reliance Homecare Nairobi";
+const title = "FAQs — Reliance Care and Wellness Agency, Nairobi";
 const description =
-  "Answers about getting started, caregiver vetting, 24-hour live-in care, meal preparation, areas served and pricing at Reliance Homecare in Nairobi.";
+  "Answers about getting started, our care team, day and night shifts, weekly and monthly packages, costs, diaspora family care and the areas we serve in Nairobi.";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({

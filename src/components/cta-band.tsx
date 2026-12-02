@@ -2,11 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { site } from "@/lib/site";
 
 export function CtaBand({
-  title = "Let our family take care of yours",
-  body = "Reach out today to schedule your free care assessment. No obligation, no cost.",
+  title = "Let’s Talk About the Care You Need",
+  body = "Book a consultation and we’ll work with you to understand your needs and explore the right support.",
+  buttonLabel = "Book a Consultation",
 }: {
   title?: string;
   body?: string;
+  buttonLabel?: string;
 }) {
   return (
     <section className="bg-gold">
@@ -22,7 +24,7 @@ export function CtaBand({
             to="/contact"
             className="rounded-full bg-navy px-7 py-3.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-navy-deep"
           >
-            Book Free Assessment
+            {buttonLabel}
           </Link>
           <a
             href={site.phoneHref}
