@@ -338,7 +338,7 @@ function Home() {
         </h2>
         <span className="mt-4 block h-1 w-14 rounded-full bg-gold" aria-hidden />
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {testimonials.map((t) => (
+          {testimonials.filter((t) => t.featured).map((t) => (
             <figure
               key={t.name}
               className="flex h-full flex-col rounded-2xl border border-border bg-card p-7"
@@ -347,8 +347,15 @@ function Home() {
                 <span className="grid size-11 place-items-center rounded-full bg-navy text-sm font-bold text-primary-foreground">
                   {t.initials}
                 </span>
-                <figcaption className="font-display text-lg font-bold text-navy">
-                  {t.name}
+                <figcaption>
+                  <span className="block font-display text-lg leading-tight font-bold text-navy">
+                    {t.name}
+                  </span>
+                  {t.service && (
+                    <span className="mt-0.5 block text-xs font-semibold text-muted-foreground">
+                      {t.service}
+                    </span>
+                  )}
                 </figcaption>
               </div>
               <div className="mt-4 flex gap-0.5" aria-label="Five out of five stars">
