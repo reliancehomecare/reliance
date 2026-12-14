@@ -51,8 +51,15 @@ function TestimonialsPage() {
                 <span className="grid size-11 place-items-center rounded-full bg-navy text-sm font-bold text-primary-foreground">
                   {t.initials}
                 </span>
-                <figcaption className="font-display text-lg font-bold text-navy">
-                  {t.name}
+                <figcaption>
+                  <span className="block font-display text-lg leading-tight font-bold text-navy">
+                    {t.name}
+                  </span>
+                  {t.service && (
+                    <span className="mt-0.5 block text-xs font-semibold text-muted-foreground">
+                      {t.service}
+                    </span>
+                  )}
                 </figcaption>
               </div>
               <div className="mt-4 flex gap-0.5" aria-label="Five out of five stars">

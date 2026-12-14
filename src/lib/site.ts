@@ -358,7 +358,37 @@ export const stats = [
   },
 ] as const;
 
-export const testimonials = [
+/** All appear on /testimonials; the ones marked `featured` also show on the homepage. */
+export const testimonials: {
+  name: string;
+  initials: string;
+  service?: string;
+  featured?: boolean;
+  quote: string;
+}[] = [
+  {
+    name: "Hussein A.",
+    initials: "HA",
+    service: "Diaspora Family Care",
+    featured: true,
+    quote:
+      "Living abroad while my dad needed support in Nairobi was stressful until we found Reliance. They coordinated our virtual consultation seamlessly, set up a Professional Nursing Assistant, and send us reliable updates every week. Knowing he is in safe, registered hands means everything.",
+  },
+  {
+    name: "Amina H.",
+    initials: "AH",
+    service: "Postnatal Support",
+    featured: true,
+    quote:
+      "Having Reliance’s postnatal care after my delivery was the best decision we made. Our caregiver was gentle, respectful, and gave me the space to rest and recover while helping with day-to-day routines at home. I felt genuinely supported as a new mum.",
+  },
+  {
+    name: "Sylvia K.",
+    initials: "SK",
+    service: "Home Recovery & Nursing Care",
+    quote:
+      "We arranged a monthly care package for my aunt while she recovered from surgery at home. From the initial assessment in Parklands to matching us with a patient, well-trained caregiver, the entire process was transparent and dignified. She regained her confidence much faster than we expected.",
+  },
   {
     name: "Lucy N.",
     initials: "LN",
@@ -368,6 +398,7 @@ export const testimonials = [
   {
     name: "James M.",
     initials: "JM",
+    featured: true,
     quote:
       "Warm, clean and full of love. What impressed me most was how they tailored activities to my father's interests. He looks forward to every visit!",
   },
@@ -377,7 +408,7 @@ export const testimonials = [
     quote:
       "As a working daughter, I was constantly worried about my mother being alone. Reliance gave me peace of mind — their team updates us daily about her activities and health.",
   },
-] as const;
+];
 
 export const faqs = [
   {
